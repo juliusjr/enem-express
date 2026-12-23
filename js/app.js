@@ -35,11 +35,15 @@ document.addEventListener('click',e=>{
 });
 
 /* busca do topo: leva ao assunto, de qualquer aba */
+const buscar=v=>{const s=$('eda-search');s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));};
 $('q').addEventListener('change',e=>{
   const v=e.target.value.trim();if(!v)return;
+  e.target.blur();
   if(location.hash!=='#assuntos')location.hash='assuntos';
-  setTimeout(()=>{const s=$('eda-search');s.value=v;s.dispatchEvent(new Event('input',{bubbles:true}));e.target.value='';},60);
+  setTimeout(()=>buscar(v),60);
 });
+$('q').addEventListener('input',e=>{if(!e.target.value)buscar('');});
+$('v-assuntos').addEventListener('click',e=>{if(e.target.closest('[data-action="reset"]'))$('q').value='';});
 
 /* Na prévia do Claude os downloads passam pela API do visualizador; em um site comum, nada muda. */
 const dl=(window.claude?.use?window.claude.use('downloads'):Promise.resolve(null)).catch(()=>null);

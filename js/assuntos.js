@@ -228,7 +228,6 @@
   }
 
   function studied(id) { return !!C.done[id]; }
-  function review(id) { return !!C.flag[id]; }
 
   function notify(text) {
     const element = root.querySelector('#eda-status');
@@ -280,7 +279,7 @@
     const words = clean(UI.q.trim()).split(/\s+/).filter(Boolean);
     const inPlan = new Set(planIds());
     return ITEMS.filter((item) => {
-      const status = UI.status === 'all' || (UI.status === 'pending' && !studied(item.id)) || (UI.status === 'done' && studied(item.id)) || (UI.status === 'review' && review(item.id)) || (UI.status === 'plan' && inPlan.has(item.id));
+      const status = UI.status === 'all' || (UI.status === 'pending' && !studied(item.id)) || (UI.status === 'done' && studied(item.id)) || (UI.status === 'plan' && inPlan.has(item.id));
       return (UI.area === 'all' || item.area.k === UI.area) && (!UI.discipline || item.discipline === UI.discipline) && words.every((word) => item.search.includes(word)) && status;
     });
   }
@@ -316,16 +315,15 @@
   function subjectRow(item, inPlan, days) {
     const id = item.id;
     const isDone = studied(id);
-    const isReview = review(id);
     const planned = inPlan.has(id);
     const open = UI.openedActions.has(id);
     const day = days.includes(UI.day[id]) ? UI.day[id] : days[0];
-    const badges = (isDone ? '<span class="eda-badge eda-badge-done">Estudado</span>' : '') + (isReview ? '<span class="eda-badge eda-badge-review">Revisar</span>' : '') + (planned ? '<span class="eda-badge eda-badge-plan">No plano</span>' : '');
+    const badges = (isDone ? '<span class="eda-badge eda-badge-done">Estudado</span>' : '') + (planned ? '<span class="eda-badge eda-badge-plan">No plano</span>' : '');
     const dayOptions = days.length ? days.map((value) => [String(value), DAYS[value]]) : [['', 'Configure os dias no cronograma']];
     return '<li id="eda-item-' + esc(id) + '" class="eda-subject-row' + (isDone ? ' is-done' : '') + '" data-subject="' + esc(id) + '" style="--area:' + item.area.cor + '">' +
       '<div class="eda-subject-main"><label class="eda-subject-check" for="eda-done-' + esc(id) + '"><input type="checkbox" id="eda-done-' + esc(id) + '" data-change="done" value="' + esc(id) + '"' + (isDone ? ' checked' : '') + '><span class="eda-checkmark" aria-hidden="true">✓</span><span class="eda-subject-text">' + esc(item.txt) + '</span></label>' +
       (badges ? '<span class="eda-badges">' + badges + '</span>' : '') + '</div><button type="button" class="eda-more" id="eda-more-' + esc(id) + '" data-action="toggle-actions" data-value="' + esc(id) + '" aria-controls="eda-actions-' + esc(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-label="Mais ações para ' + esc(item.txt) + '">⋯</button>' +
-      '<div id="eda-actions-' + esc(id) + '" class="eda-actions" data-actions-subject="' + esc(id) + '"' + (open ? '' : ' hidden') + '><div class="eda-actions-buttons"><button type="button" class="eda-action-button' + (isReview ? ' is-active' : '') + '" id="eda-review-' + esc(id) + '" data-action="review" data-value="' + esc(id) + '" aria-pressed="' + (isReview ? 'true' : 'false') + '">' + actionIcon('flag') + 'Revisar depois</button><button type="button" class="eda-action-button" id="eda-ai-' + esc(id) + '" data-action="ai" data-value="' + esc(id) + '">' + actionIcon('ia') + 'Estudar com IA</button><button type="button" class="eda-action-button" id="eda-postit-' + esc(id) + '" data-action="postit" data-value="' + esc(id) + '">' + actionIcon('nota') + 'Card</button>' + (resumoOf(item) ? '<button type="button" class="eda-action-button eda-action-resumo" id="eda-resumo-' + esc(id) + '" data-action="resumo" data-value="' + esc(id) + '">' + actionIcon('foto') + 'Post-it Resumo</button>' : '') + '<button type="button" class="eda-action-button" id="eda-explain-' + esc(id) + '" data-action="explain" data-value="' + esc(id) + '">' + actionIcon('livro') + 'Explicação Curta</button></div><div class="eda-plan-line"><label class="eda-label" for="eda-day-' + esc(id) + '">Dia da minha semana</label><select id="eda-day-' + esc(id) + '" data-change="day" data-subject="' + esc(id) + '"' + (!days.length ? ' disabled' : '') + '>' + options(dayOptions, day == null ? '' : String(day)) + '</select><button type="button" id="eda-add-' + esc(id) + '" class="eda-btn eda-btn-blue" data-action="add" data-value="' + esc(id) + '"' + (planned ? ' disabled' : '') + '>' + (planned ? 'Já está no meu plano' : 'Adicionar à semana') + '</button></div>' + (planned ? '<a class="eda-plan-link" href="' + esc(PLAN) + '">Ver meu cronograma</a>' : '') + '</div></li>';
+      '<div id="eda-actions-' + esc(id) + '" class="eda-actions" data-actions-subject="' + esc(id) + '"' + (open ? '' : ' hidden') + '><div class="eda-actions-buttons"><button type="button" class="eda-action-button" id="eda-ai-' + esc(id) + '" data-action="ai" data-value="' + esc(id) + '">' + actionIcon('ia') + 'Estudar com IA</button><button type="button" class="eda-action-button" id="eda-postit-' + esc(id) + '" data-action="postit" data-value="' + esc(id) + '">' + actionIcon('nota') + 'Card</button>' + (resumoOf(item) ? '<button type="button" class="eda-action-button eda-action-resumo" id="eda-resumo-' + esc(id) + '" data-action="resumo" data-value="' + esc(id) + '">' + actionIcon('foto') + 'Post-it Resumo</button>' : '') + '<button type="button" class="eda-action-button" id="eda-explain-' + esc(id) + '" data-action="explain" data-value="' + esc(id) + '">' + actionIcon('livro') + 'Explicação Curta</button></div><div class="eda-plan-line"><label class="eda-label" for="eda-day-' + esc(id) + '">Dia da minha semana</label><select id="eda-day-' + esc(id) + '" data-change="day" data-subject="' + esc(id) + '"' + (!days.length ? ' disabled' : '') + '>' + options(dayOptions, day == null ? '' : String(day)) + '</select><button type="button" id="eda-add-' + esc(id) + '" class="eda-btn eda-btn-blue" data-action="add" data-value="' + esc(id) + '"' + (planned ? ' disabled' : '') + '>' + (planned ? 'Já está no meu plano' : 'Adicionar à semana') + '</button></div>' + (planned ? '<a class="eda-plan-link" href="' + esc(PLAN) + '">Ver meu cronograma</a>' : '') + '</div></li>';
   }
 
   function groupResult(result) {
@@ -379,6 +377,7 @@
     results.innerHTML = html;
     const label = UI.q.trim() ? ' para “' + UI.q.trim() + '”' : '';
     root.querySelector('#eda-result-count').textContent = result.length + ' assunto' + (result.length === 1 ? '' : 's') + label;
+    root.querySelector('#eda-limpar').hidden = !auto;
     root.querySelector('#eda-results-title').textContent = UI.area === 'all' ? 'Todos os assuntos' : (AREAS.find((area) => area.k === UI.area) || AREAS[0]).nome;
     if (focused) {
       const next = root.querySelector('#' + focused);
@@ -560,7 +559,7 @@
     const items = ITEMS.filter((item) => item.area.k === areaKey);
     const groups = topicsByArea[areaKey] || [];
     const body = groups.map((group) => {
-      const rows = group.items.map((item) => '<li><span class="box">' + (studied(item.id) ? '☑' : '□') + '</span><span>' + esc(item.txt) + (review(item.id) ? ' — revisar' : '') + '</span></li>').join('');
+      const rows = group.items.map((item) => '<li><span class="box">' + (studied(item.id) ? '☑' : '□') + '</span><span>' + esc(item.txt) + '</span></li>').join('');
       return '<section><h2>' + esc(group.topic) + (group.discipline ? ' — ' + esc(group.discipline) : '') + '</h2><ul>' + rows + '</ul></section>';
     }).join('');
     const doc = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>' + esc(area.titulo) + '</title><style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:10.5pt Arial,sans-serif;color:#0D1B36;margin:0}h1{font-size:23pt;margin:0 0 4mm;border-bottom:4px solid ' + area.cor + ';padding-bottom:3mm}p{margin:0 0 7mm;color:#4b5870;font-size:9pt}section{break-inside:avoid;margin:0 0 6mm}h2{font-size:12pt;margin:0 0 2mm;color:' + area.ink + ';background:' + area.cor + ';padding:2.5mm 3mm;border:1px solid #0D1B36;border-radius:5px}ul{margin:0;padding:0 0 0 5mm;list-style:none}li{display:flex;gap:2mm;line-height:1.35;margin:1.5mm 0}.box{font-size:12pt}footer{margin-top:8mm;font-size:8pt;color:#667}</style></head><body><h1>' + esc(area.titulo) + '</h1><p>Checklist completo · ' + items.length + ' assuntos · gerado em ' + esc(new Date().toLocaleDateString('pt-BR')) + '</p>' + body + '<footer>Assuntos do Enem · seu progresso não é alterado pela impressão.</footer></body></html>';
@@ -582,13 +581,12 @@
   }
 
   function clearProgress() {
-    if (!window.confirm('Apagar todo o progresso de estudado e revisão? Isso removerá apenas done e flag; seu plano, histórico e outros dados serão preservados.')) return;
+    if (!window.confirm('Apagar todo o progresso de assuntos estudados? Seu plano e os demais dados serão preservados.')) return;
     if (!locked[KC]) C = normalizeChecklist(read(KC));
     C.done = {};
-    C.flag = {};
     const saved = write(KC, C);
     render();
-    notify(saved ? 'Progresso de estudado e revisão apagado. Plano e demais dados foram preservados.' : 'Só nesta sessão: o progresso não foi salvo; confira o aviso.');
+    notify(saved ? 'Progresso apagado. Plano e demais dados foram preservados.' : 'Só nesta sessão: o progresso não foi salvo; confira o aviso.');
   }
 
   function applyHash() {
@@ -596,10 +594,6 @@
     try { hash = decodeURIComponent(location.hash.replace(/^#/, '')); } catch (error) { return; }
     UI.skipSnapshot = true;
     UI.hashTarget = '';
-    if (hash === 'revisar') {
-      UI.status = 'review';
-      return;
-    }
     const area = AREAS.find((candidate) => 'area-' + candidate.k === hash);
     if (area) {
       UI.area = area.k;
@@ -618,7 +612,7 @@
   }
 
   const masc = root.dataset.mascote;
-  root.innerHTML = '<div class="eda-wrap"><header class="eda-header"><div class="eda-header-copy"><span class="eda-kicker">UM ASSUNTO POR VEZ</span><h1>Assuntos do <span>Enem</span></h1><p class="eda-lead">Encontre um tema, entenda o essencial e encaixe na sua semana. Se precisar de uma sugestão, a roleta está no final da lista.</p><div class="eda-header-actions"><a class="eda-btn eda-btn-yellow" href="' + esc(PLAN) + '">Meu cronograma</a><a class="eda-btn" href="/plano-de-estudo/">Aquecimento diário</a><a class="eda-btn" href="#roleta">Roleta de assuntos</a></div></div>' + (masc ? '<img class="eda-masc" src="' + esc(masc) + '" alt="Dínamo, a mascote do Enem Dinâmico" width="145" height="181">' : '') + '</header><div class="eda-stripe" aria-hidden="true">' + AREAS.map((area) => '<i style="background:' + area.cor + '"></i>').join('') + '</div><section class="eda-stats" aria-label="Resumo do progresso"><div class="eda-overall"><div class="eda-overall-top"><strong id="eda-percent">0%</strong><span><b id="eda-done-total">0</b> de <b id="eda-total">' + ITEMS.length + '</b> assuntos estudados</span></div><progress id="eda-progress" max="' + ITEMS.length + '" value="0" aria-label="Progresso geral"></progress><p><b id="eda-today-total">0</b> estudados hoje · <b id="eda-plan-total">0</b> no seu plano</p></div><div class="eda-area-chips" aria-label="Progresso por área">' + AREAS.map((area) => '<button type="button" class="eda-area-chip" data-filter-area="' + area.k + '" data-area-chip="' + area.k + '" aria-pressed="false" style="--area:' + area.cor + ';--area-ink:' + area.ink + '"><span class="eda-chip-dot"></span><span class="eda-chip-name">' + area.nome + '</span><strong class="eda-chip-percent">0%</strong><small class="eda-chip-count">0/0</small></button>').join('') + '</div></section><div id="eda-warning" class="eda-warning" role="alert" hidden><p></p></div><section class="eda-panel" aria-labelledby="eda-filter-title"><div class="eda-panel-heading"><h2 id="eda-filter-title">O que vamos estudar?</h2><button type="button" class="eda-link-button" data-action="clear-progress">Apagar progresso</button></div><div class="eda-search-row"><div class="eda-search-field"><label for="eda-search" class="eda-label">Buscar assunto ou palavra-chave</label><input id="eda-search" type="search" maxlength="200" autocomplete="off" placeholder="Ex.: porcentagem, ecologia, interpretação…"></div><button class="eda-btn" id="eda-reset" type="button" data-action="reset">Limpar filtros</button></div><div class="eda-filter-line"><div id="eda-status-filters" class="eda-status-filters" role="group" aria-label="Filtrar por situação"><button type="button" data-filter-status="all" aria-pressed="true">Todos</button><button type="button" data-filter-status="pending" aria-pressed="false">A estudar</button><button type="button" data-filter-status="done" aria-pressed="false">Estudados</button><button type="button" data-filter-status="review" aria-pressed="false">Revisar</button><button type="button" data-filter-status="plan" aria-pressed="false">No plano</button></div><div id="eda-discipline-field"><label class="eda-label" for="eda-discipline">Disciplina de Natureza</label><select id="eda-discipline" data-change="discipline">' + options([['', 'Todas as disciplinas'], ['Física', 'Física'], ['Química', 'Química'], ['Biologia', 'Biologia']], '') + '</select></div></div></section><p class="eda-ai-note"><strong>Explicações originais com apoio de IA:</strong> podem conter imprecisões. Confira com seu material; elas não substituem uma aula ou uma leitura aprofundada.</p><div class="eda-results-head"><h2 id="eda-results-title" tabindex="-1">Todos os assuntos</h2><span id="eda-result-count" class="eda-count" role="status" aria-live="polite"></span></div><div id="eda-results"></div><div id="eda-roleta-mount" lang="pt-BR"></div><footer class="eda-footer"><p>Suas marcações e seu plano são compartilhados entre estas páginas no mesmo navegador e endereço do site. Não há conta nem sincronização entre aparelhos.</p></footer><div id="eda-status" class="eda-status" role="status" aria-live="polite" aria-atomic="true" hidden></div><div id="eda-explain-modal" class="eda-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="eda-explain-heading" hidden><div class="eda-modal-card"><button type="button" class="eda-modal-close" data-modal-close aria-label="Fechar explicação">×</button><span class="eda-modal-kicker" data-explain-topic></span><h2 id="eda-explain-heading" data-explain-title></h2><p class="eda-explanation-text" data-explain-text></p><p class="eda-disclaimer"><strong>Nota:</strong> esta explicação foi produzida com apoio de IA e pode conter imprecisões. Use seu material didático como referência.</p><div class="eda-modal-actions"><button type="button" class="eda-btn eda-btn-yellow" data-modal-action="media-card">Gerar card</button></div><div class="eda-modal-plan"><label class="eda-label" for="eda-explain-day">Dia da minha semana</label><select id="eda-explain-day"></select><button type="button" id="eda-explain-add" class="eda-btn eda-btn-blue" data-modal-action="add-explanation">Adicionar à semana</button></div><input type="hidden" data-modal-subject value=""></div></div><div id="eda-prompt-modal" class="eda-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="eda-prompt-heading" hidden><div class="eda-modal-card"><button type="button" class="eda-modal-close" data-modal-close aria-label="Fechar prompt">×</button><span class="eda-modal-kicker">CÓPIA MANUAL</span><h2 id="eda-prompt-heading" data-prompt-title>Prompt de estudo</h2><p class="eda-modal-help">O prompt não é enviado por esta página. Copie manualmente para a ferramenta de sua escolha.</p><textarea id="eda-prompt-text" readonly spellcheck="false"></textarea><button type="button" class="eda-btn eda-btn-yellow" data-modal-action="copy-prompt">Copiar prompt</button></div></div></div>';
+  root.innerHTML = '<div class="eda-wrap"><header class="eda-header"><div class="eda-header-copy"><span class="eda-kicker">UM ASSUNTO POR VEZ</span><h1>Assuntos do <span>Enem</span></h1><p class="eda-lead">Encontre um tema, entenda o essencial e encaixe na sua semana. Se precisar de uma sugestão, a roleta está no final da lista.</p><div class="eda-header-actions"><a class="eda-btn eda-btn-yellow" href="' + esc(PLAN) + '">Meu cronograma</a><a class="eda-btn" href="/plano-de-estudo/">Aquecimento diário</a><a class="eda-btn" href="#roleta">Roleta de assuntos</a></div></div>' + (masc ? '<img class="eda-masc" src="' + esc(masc) + '" alt="Dínamo, a mascote do Enem Dinâmico" width="145" height="181">' : '') + '</header><div class="eda-stripe" aria-hidden="true">' + AREAS.map((area) => '<i style="background:' + area.cor + '"></i>').join('') + '</div><div id="eda-warning" class="eda-warning" role="alert" hidden><p></p></div><div class="eda-results-head"><h2 id="eda-results-title" tabindex="-1">Todos os assuntos</h2><span id="eda-result-count" class="eda-count" role="status" aria-live="polite"></span><button type="button" class="eda-btn" id="eda-limpar" data-action="reset" hidden>Limpar busca</button><div hidden><input id="eda-search" type="search" aria-label="Busca de assuntos"><div id="eda-discipline-field"><select id="eda-discipline"><option value=""></option></select></div></div></div><div id="eda-results"></div><div id="eda-roleta-mount" lang="pt-BR"></div><section class="eda-stats" aria-label="Resumo do progresso"><div class="eda-overall"><div class="eda-overall-top"><strong id="eda-percent">0%</strong><span><b id="eda-done-total">0</b> de <b id="eda-total">' + ITEMS.length + '</b> assuntos estudados</span></div><progress id="eda-progress" max="' + ITEMS.length + '" value="0" aria-label="Progresso geral"></progress><p><b id="eda-today-total">0</b> estudados hoje · <b id="eda-plan-total">0</b> no seu plano</p></div><div class="eda-area-chips" aria-label="Progresso por área">' + AREAS.map((area) => '<div class="eda-area-chip" data-area-chip="' + area.k + '" style="--area:' + area.cor + ';--area-ink:' + area.ink + '"><span class="eda-chip-dot"></span><span class="eda-chip-name">' + area.nome + '</span><strong class="eda-chip-percent">0%</strong><small class="eda-chip-count">0/0</small></div>').join('') + '</div><button type="button" class="eda-btn eda-apagar" data-action="clear-progress">Apagar progresso</button></section><footer class="eda-footer"><p>Suas marcações e seu plano são compartilhados entre estas páginas no mesmo navegador e endereço do site. Não há conta nem sincronização entre aparelhos.</p></footer><div id="eda-status" class="eda-status" role="status" aria-live="polite" aria-atomic="true" hidden></div><div id="eda-explain-modal" class="eda-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="eda-explain-heading" hidden><div class="eda-modal-card"><button type="button" class="eda-modal-close" data-modal-close aria-label="Fechar explicação">×</button><span class="eda-modal-kicker" data-explain-topic></span><h2 id="eda-explain-heading" data-explain-title></h2><p class="eda-explanation-text" data-explain-text></p><p class="eda-disclaimer"><strong>Nota:</strong> esta explicação foi produzida com apoio de IA e pode conter imprecisões. Use seu material didático como referência.</p><div class="eda-modal-actions"><button type="button" class="eda-btn eda-btn-yellow" data-modal-action="media-card">Gerar card</button></div><div class="eda-modal-plan"><label class="eda-label" for="eda-explain-day">Dia da minha semana</label><select id="eda-explain-day"></select><button type="button" id="eda-explain-add" class="eda-btn eda-btn-blue" data-modal-action="add-explanation">Adicionar à semana</button></div><input type="hidden" data-modal-subject value=""></div></div><div id="eda-prompt-modal" class="eda-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="eda-prompt-heading" hidden><div class="eda-modal-card"><button type="button" class="eda-modal-close" data-modal-close aria-label="Fechar prompt">×</button><span class="eda-modal-kicker">CÓPIA MANUAL</span><h2 id="eda-prompt-heading" data-prompt-title>Prompt de estudo</h2><p class="eda-modal-help">O prompt não é enviado por esta página. Copie manualmente para a ferramenta de sua escolha.</p><textarea id="eda-prompt-text" readonly spellcheck="false"></textarea><button type="button" class="eda-btn eda-btn-yellow" data-modal-action="copy-prompt">Copiar prompt</button></div></div></div>';
 
 
   function createRoulette(H, outerRoot) {
@@ -639,7 +633,7 @@
     const done = id => !!C.done[id];
     const availableDays = daysAvailable;
     function pool(cfg, history) {
-      return ITENS.filter(it => cfg.areas.includes(it.a.k) && (!cfg.disc || it.a.k !== 'natureza' || it.t.g === cfg.disc) && (!cfg.pular || !done(it.id)) && (!cfg.rev || !!C.flag[it.id]) && (!history || !S.hist.includes(it.id)));
+      return ITENS.filter(it => cfg.areas.includes(it.a.k) && (!cfg.disc || it.a.k !== 'natureza' || it.t.g === cfg.disc) && (!cfg.pular || !done(it.id)) && (!history || !S.hist.includes(it.id)));
     }
     function select(id, addHistory) {
       if (!byId[id] || !fresh()) return false;
@@ -780,8 +774,8 @@ function paintWheel() {
       '<details id="edp-filters"><summary>Ajustar o sorteio</summary><div class="edp-detail-body">'+
       '<fieldset><legend>Áreas incluídas no sorteio</legend>'+chips(S.cfg.areas,'area')+'</fieldset>'+
       '<div class="edp-fields"><div'+(!S.cfg.areas.includes('natureza')?' hidden':'')+'><label class="edp-label" for="edp-disc">Dentro de Natureza</label><select id="edp-disc" data-roleta-change="disc">'+selectOptions([['','Todas as disciplinas'],['Física','Física'],['Química','Química'],['Biologia','Biologia']],S.cfg.disc)+'</select></div></div>'+
-      '<div class="edp-checks">'+check('edp-skip','pular',S.cfg.pular,'Pular o que já estudei')+check('edp-review','rev',S.cfg.rev,'Só os marcados para revisar')+check('edp-sound','som',S.cfg.som,'Ativar som')+'</div>'+
-      '<p class="edp-note">Marque “Revisar depois” no assunto escolhido. Para incluir assuntos já estudados na revisão, desative “Pular o que já estudei”.</p></div></details>'+
+      '<div class="edp-checks">'+check('edp-skip','pular',S.cfg.pular,'Pular o que já estudei')+check('edp-sound','som',S.cfg.som,'Ativar som')+'</div>'+
+      '</div></details>'+
       '<div class="edp-picker" aria-busy="'+wheel.spinning+'"><div class="edp-wheel"><div class="edp-wheel-figure"><canvas width="760" height="760" role="img" aria-label="Roleta das áreas de conhecimento"></canvas><span class="edp-arrow" aria-hidden="true"></span></div>'+
       btn('sortear',wheel.spinning?'Girando…':it?'Escolher outro assunto':'Girar a roleta','edp-btn-primary','edp-draw')+
       '<p class="edp-note">'+available.length+' assuntos disponíveis nos filtros.<br>Áreas com opções têm a mesma chance.<br>Sem repetir os já sorteados.</p>'+
@@ -790,7 +784,7 @@ function paintWheel() {
     if (it) {
       html+='<article class="edp-subject" style="--subject:'+it.a.cor+';--subject-ink:'+it.a.ink+'"><span class="edp-subject-tag">'+esc(it.a.nome+(it.t.g?' · '+it.t.g:''))+'</span><h3 id="edp-assunto" tabindex="-1">'+esc(it.txt)+'</h3><p class="edp-topic">'+esc(it.t.t)+'</p>'+(done(it.id)?'<p class="edp-topic" style="margin-top:12px">Você já marcou este assunto como estudado.</p>':'')+'</article>'+
         '<div class="edp-add"><div><label class="edp-label" for="edp-add-day">Encaixar em qual dia?</label><select id="edp-add-day" data-roleta-change="add-day"'+(!days.length?' disabled':'')+'>'+selectOptions(days.map(d=>[d,DIAS[d]]),addDay)+'</select></div>'+btn('adicionar',planIds().includes(it.id)?'Já está na semana':'Adicionar à semana','edp-btn-blue','edp-add')+'</div>'+
-        '<div class="edp-actions">'+btn('explicar','Explicação Curta','', 'edp-explain')+'<a class="edp-btn" href="#'+esc(it.id)+'">Ver na lista</a>'+btn('feito',done(it.id)?'Desmarcar estudado':'Marcar como estudado','', 'edp-mark')+'</div><div class="edp-checks">'+check('edp-flag','flag',!!C.flag[it.id],'Revisar depois')+'<a class="edp-plan-link" href="'+esc(PLAN)+'">Abrir meu cronograma</a></div>';
+        '<div class="edp-actions">'+btn('explicar','Explicação Curta','', 'edp-explain')+'<a class="edp-btn" href="#'+esc(it.id)+'">Ver na lista</a>'+btn('feito',done(it.id)?'Desmarcar estudado':'Marcar como estudado','', 'edp-mark')+'</div><div class="edp-checks">'+'<a class="edp-plan-link" href="'+esc(PLAN)+'">Abrir meu cronograma</a></div>';
     } else {
       html+='<article class="edp-subject edp-subject-empty"><h3 id="edp-assunto" tabindex="-1">Uma escolha pequena.<br>Um passo de cada vez.</h3><p class="edp-topic">Seu assunto aparece aqui. Depois, estude agora ou encaixe na semana.</p></article>';
     }
@@ -918,7 +912,6 @@ function paintWheel() {
       if (action === 'clear-progress') { clearProgress(); return; }
       if (action === 'print-area') { event.preventDefault(); printArea(actionButton.dataset.printArea); return; }
       if (!item) return;
-      if (action === 'review') { mark(id, 'flag', !review(id)); return; }
       if (action === 'add') { addToPlan(id); return; }
       if (action === 'ai') { openPrompt(item, actionButton); return; }
       if (action === 'postit' || action === 'resumo') { openMedia(action, item); return; }

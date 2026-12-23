@@ -329,8 +329,8 @@ try {
     if (correct === 4) return 'Dia perfeito: quatro estrelas!';
     if (correct === 3) return 'Quase lá! Faltou só uma estrela.';
     if (correct === 2) return 'Metade do caminho. Dá para subir mais.';
-    if (correct === 1) return 'Uma estrela já é começo. Bora revisar.';
-    return 'Hoje foi treino. Revise e volte amanhã.';
+    if (correct === 1) return 'Uma estrela já é começo. Bora continuar.';
+    return 'Hoje foi treino. Volte amanhã.';
   }
   function statusMark(record) {
     if (!completeAnswer(record)) return '';
@@ -387,7 +387,7 @@ try {
     var next = -1;
     for (var n = 1; n <= AREAS.length; n++) { var candidate = (SEL + n) % AREAS.length; if (!doneQuestion(VER, candidate)) { next = candidate; break; } }
     var h = '<section class="edd-res' + (r.ok ? ' is-ok' : '') + '" aria-live="polite"><b class="edd-selo edd-selo--g is-' + statusClass(r) + '">' + statusMark(r) + '</b><div><h3>' + fraseResultado(r) + '</h3>';
-    h += '<p>Gabarito oficial: <b>' + q.a + '</b>. ' + (r.ok ? 'Cada passo conta, e este já está dado.' : (r.rev ? 'A questão está agendada na revisão do Quiz 2026.' : 'Não foi possível salvar a revisão no Quiz 2026. Abra a questão abaixo para revisar; seus dados antigos não foram sobrescritos.')) + '</p>';
+    h += '<p>Gabarito oficial: <b>' + q.a + '</b>. ' + (r.ok ? 'Cada passo conta, e este já está dado.' : 'Abra a questão abaixo para ver a resolução passo a passo.') + '</p>';
     h += '<div class="edd-acoes"><a class="edd-btn edd-btn--claro" href="' + SITE_REVIEW + '#q' + encodeURIComponent(q.n) + '">' + icon('chat') + 'Abrir questão ' + q.n + '</a>';
     if (next >= 0) h += '<button type="button" class="edd-btn" data-a="area" data-v="' + next + '">Próxima: ' + AREAS[next].nome + icon('next') + '</button>';
     h += '</div></div></section>';
@@ -512,29 +512,6 @@ try {
     return object(value) && (value.day === 1 || value.day === 2) && (value.lang === 'en' || value.lang === 'es') && object(value.idx) && [1, 2].every(function (k) { return Number.isInteger(value.idx[k]) && value.idx[k] >= 0 && value.idx[k] <= 89; }) && object(value.ans) && object(value.why) && object(value.rev) && object(value.daily) && (value.daily.d === '' || validISO(value.daily.d)) && Number.isInteger(value.daily.n) && value.daily.n >= 0 && Object.keys(value.ans).every(function (id) { return !!byId[id] && LETRAS.indexOf(value.ans[id]) >= 0; }) && Object.keys(value.why).every(function (id) { return !!byId[id] && reasons.indexOf(value.why[id]) >= 0; }) && Object.keys(value.rev).every(function (id) { return !!byId[id] && byId[id].a !== 'X' && reviewRecordValid(value.rev[id]); });
   }
   function defaultQuiz() { return { day: 1, lang: 'en', idx: { 1: 0, 2: 0 }, ans: {}, why: {}, rev: {}, daily: { d: '', n: 0 } }; }
-  function scheduleReview(q) {
-    try {
-      var rawQuiz = localStorage.getItem(KEY_QUIZ), quiz;
-      if (rawQuiz === null) quiz = defaultQuiz();
-      else {
-        quiz = JSON.parse(rawQuiz);
-        if (!validQuiz(quiz)) throw new Error('Formato inválido');
-      }
-      var latestRaw = localStorage.getItem(KEY_QUIZ);
-      if (latestRaw !== rawQuiz) throw new Error('Outra aba alterou o Quiz');
-      var current = quiz.rev && quiz.rev[q.id];
-      var active = current && reviewRecordValid(current) && current.ok === false;
-      if (active) return true;
-      quiz.why[q.id] = 'naosabia';
-      quiz.rev[q.id] = { m: 'naosabia', p: [1, 3, 7], k: 0, due: addDays(todayISO(), 1), ok: false };
-      localStorage.setItem(KEY_QUIZ, JSON.stringify(quiz));
-      return true;
-    } catch (error) {
-      announce('Não conseguimos agendar a revisão sem arriscar sobrescrever o Quiz 2026.');
-      return false;
-    }
-  }
-
   function answer(letter) {
     var q = questionFor(VER, SEL), area = AREAS[SEL];
     if (!q) return;
@@ -546,11 +523,10 @@ try {
     if (LETRAS.indexOf(letter) < 0 || record.t.length) return;
     record.t = [letter];
     record.ok = letter === q.a;
-    if (!record.ok) record.rev = scheduleReview(q);
     saveDaily();
     render({ focus: 'area', value: SEL });
     if (record.ok) celebrate();
-    announce(record.ok ? 'Resposta correta.' : 'Resposta registrada. A revisão foi agendada quando possível.');
+    announce(record.ok ? 'Resposta correta.' : 'Resposta registrada.');
     var result = main.querySelector('.edd-res');
     if (result && result.scrollIntoView) result.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }

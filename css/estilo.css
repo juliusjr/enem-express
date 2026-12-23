@@ -96,3 +96,7 @@ main{border-top:2px solid var(--rule);min-height:calc(100vh - 160px)}
 #ed-plano-v1 .edp-btn-yellow,#ed-assuntos-v1 [aria-pressed=true]{color:#f8f4ec}
 #ed-questoes-v1 .eq-shared>p{padding:10px 14px}
 #ed-assuntos-v1 .eam-primary{background:#1d1a16!important;color:#f8f4ec!important}
+#ed-assuntos-v1 .eda-area-chip{cursor:default}#ed-assuntos-v1 .eda-area-chip:hover{transform:none}
+#ed-assuntos-v1 .eda-apagar{align-self:flex-start}
+#ed-assuntos-v1 .eda-results-head{flex-wrap:wrap;gap:8px 14px}
+@media(max-width:700px){#ed-assuntos-v1 .eda-actions-buttons .eda-action-button:last-child{flex-basis:calc(50% - 8px)!important}#ed-assuntos-v1#ed-assuntos-v1{padding-top:14px}}
