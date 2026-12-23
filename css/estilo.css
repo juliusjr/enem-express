@@ -100,3 +100,14 @@ main{border-top:2px solid var(--rule);min-height:calc(100vh - 160px)}
 #ed-assuntos-v1 .eda-apagar{align-self:flex-start}
 #ed-assuntos-v1 .eda-results-head{flex-wrap:wrap;gap:8px 14px}
 @media(max-width:700px){#ed-assuntos-v1 .eda-actions-buttons .eda-action-button:last-child{flex-basis:calc(50% - 8px)!important}#ed-assuntos-v1#ed-assuntos-v1{padding-top:14px}}
+#eq-filtrar{display:none}
+@media(max-width:700px){
+#ed-questoes-v1 .pad{padding-top:14px}
+.topofil{display:flex;gap:8px}
+#ed-questoes-v1 .topofil .fname{flex:1;width:auto;height:44px;margin:0}
+#ed-questoes-v1 #eq-filtrar{display:block;flex:none}
+#ed-questoes-v1 #eq-filtrar:is(.ativo,[aria-expanded=true]){background:var(--tinta);color:var(--bg);border-color:var(--tinta)}
+#eq-filtros{display:none}#eq-filtros.aberto{display:block;margin-top:16px}
+.linha{margin-top:14px;font-size:14px}#ed-questoes-v1 #eq-progress{margin-bottom:14px}
+}
+.pol .pic:has(img) i{display:none}

@@ -229,6 +229,8 @@ function drawAlbum(){
  root.querySelector('#eq-lang').value=S.lang;
  root.querySelector('.eq-language').hidden=UI.area!=='all'&&UI.area!=='linguagens'||UI.day==='2';
  root.querySelector('#eq-count').textContent=l.length===1?'1 questão':l.length+' questões';
+ const ativos=(UI.area!=='all')+(UI.status!=='all')+!!UI.day+(UI.sort!=='num')+(S.lang!=='en'),fb=root.querySelector('#eq-filtrar');
+ fb.textContent=fb.getAttribute('aria-expanded')==='true'?'Fechar filtros':'Filtrar'+(ativos?' ('+ativos+')':'');fb.classList.toggle('ativo',ativos>0);
  const html=l.length?l.map(card).join(''):'<div class="vazio"><p>Nenhuma questão com esses filtros.</p><button type="button" class="btn" data-action="reset">Ver todas as questões</button></div>';
  if(html!==gridHTML){gridHTML=html;root.querySelector('#eq-grid').innerHTML=html;}
 }
@@ -249,18 +251,18 @@ function render(){
  drawAlbum();
  const xs=base(),answered=xs.filter(q=>S.ans[q.id]),right=answered.filter(q=>q.a!=='X'&&S.ans[q.id]===q.a).length,wrong=answered.filter(q=>q.a!=='X'&&S.ans[q.id]!==q.a).length;
  root.querySelector('#eq-answered').textContent=answered.length;root.querySelector('#eq-right').textContent=right;root.querySelector('#eq-wrong').textContent=wrong;
- root.querySelector('#eq-progress').max=xs.length;root.querySelector('#eq-progress').value=answered.length;root.querySelector('#eq-progress-note').textContent=answered.length+' de '+xs.length+' respondidas nesta seleção';
+ root.querySelector('#eq-progress').max=xs.length;root.querySelector('#eq-progress').value=answered.length;root.querySelector('#eq-progress-note').textContent=answered.length+' de '+xs.length+' respondidas';
  const warning=root.querySelector('#eq-storage');warning.hidden=!locked;if(locked)warning.querySelector('p').textContent=issue+' Você pode continuar só nesta sessão. Os dados com problema não serão sobrescritos. Baixe uma cópia antes de corrigir. Recarregar perde as alterações temporárias.';
  root.querySelector('#eq-work').innerHTML=UI.open?work():'';drawBar();const q=current();if(q){root.querySelectorAll('img[data-required]').forEach(img=>{if(img.complete){if(img.naturalWidth>0){UI.loaded.add(img.dataset.required);UI.failed.delete(img.dataset.required);}else{UI.loaded.delete(img.dataset.required);UI.failed.add(img.dataset.required);}}});root.querySelectorAll('.eq-image-error').forEach(e=>{e.hidden=!UI.failed.has(e.dataset.error);});updateReady();}
 }
 function updateReady(){const q=current();if(!q)return;const done=UI.status==='due'?UI.attempts[q.id]:S.ans[q.id];root.querySelectorAll('.eq-option').forEach(b=>{b.disabled=!!done||!ready(q);});if(!done){const hint=root.querySelector('.eq-option-hint');if(hint)hint.textContent=ready(q)?'Toque em A, B, C, D ou E para responder.':UI.failed.has(q.f)||(q.t&&UI.failed.has(q.t.f))?'Uma imagem não carregou. Abra o arquivo original ou recarregue a página.':'Carregando as imagens da questão…';}}
 function zoom(){const q=current();if(!q)return;const modal=root.querySelector('#eq-zoom');modal.querySelector('.eq-zoom-scroll').innerHTML=(q.t?'<p>'+esc(q.t.label)+'</p><img src="'+esc(IMG+q.t.f)+'" alt="'+esc(q.t.label)+'">':'')+'<img src="'+esc(IMG+q.f)+'" alt="Questão '+q.n+' ampliada" style="width:'+Math.max(q.w,620)+'px">';if(typeof modal.showModal==='function')modal.showModal();else{window.open(IMG+q.f,'_blank','noopener');}}
 root.innerHTML=`<div class="pad">
-<input id="eq-num" class="fname" type="search" inputmode="numeric" placeholder="Número da questão" aria-label="Filtrar pelo número da questão; Enter abre" autocomplete="off">
-<div class="fil"><label class="sel">Prova<select id="eq-day"><option value="">Os dois dias</option><option value="1">1º dia</option><option value="2">2º dia</option></select></label>
+<div class="topofil"><input id="eq-num" class="fname" type="search" inputmode="numeric" placeholder="Número da questão" aria-label="Filtrar pelo número da questão; Enter abre" autocomplete="off"><button type="button" class="btn" id="eq-filtrar" aria-expanded="false" aria-controls="eq-filtros">Filtrar</button></div>
+<div id="eq-filtros"><div class="fil"><label class="sel">Prova<select id="eq-day"><option value="">Os dois dias</option><option value="1">1º dia</option><option value="2">2º dia</option></select></label>
 <label class="sel eq-language">Língua estrangeira<select id="eq-lang"><option value="en">Inglês</option><option value="es">Espanhol</option></select></label>
 <label class="sel">Ordenar<select id="eq-sort"><option value="num">Por número</option><option value="pending">Não respondidas primeiro</option><option value="wrong">Erros primeiro</option></select></label></div>
-<div class="fil fil2"><div><p class="flab">Área</p><div class="seg" id="eq-areas"></div></div><div><p class="flab">Situação</p><div class="seg" id="eq-status"></div></div></div>
+<div class="fil fil2"><div><p class="flab">Área</p><div class="seg" id="eq-areas"></div></div><div><p class="flab">Situação</p><div class="seg" id="eq-status"></div></div></div></div>
 <div class="linha"><p class="cnt" id="eq-count"></p><p class="placar"><span id="eq-progress-note"></span> · <b id="eq-right">0</b> acertos · <b id="eq-wrong">0</b> erros<span id="eq-answered" hidden></span></p></div>
 <progress id="eq-progress" max="180" value="0" aria-label="Progresso nesta seleção"></progress>
 <div id="eq-storage" class="eq-storage" role="alert" hidden><p></p><button class="eq-btn" data-action="backup" type="button">Baixar cópia dos meus dados</button></div>
@@ -274,6 +276,8 @@ root.addEventListener('load',event=>{const e=event.target;if(e.dataset&&e.datase
 root.addEventListener('error',event=>{const e=event.target;if(e.dataset&&e.dataset.required){UI.loaded.delete(e.dataset.required);UI.failed.add(e.dataset.required);const box=e.parentElement.querySelector('.eq-image-error');if(box)box.hidden=false;updateReady();}},true);
 root.addEventListener('click',event=>{const b=event.target.closest('[data-action],[data-area],[data-status],[data-open]');if(!b||!root.contains(b))return;if(b.dataset.open){openQuestion(b.dataset.open,b);return;}if(b.dataset.area){changeFilter('area',b.dataset.area);return;}if(b.dataset.status){changeFilter('status',b.dataset.status);return;}const a=b.dataset.action,v=b.dataset.value;if(a==='answer')answer(v);if(a==='prev')go(neighbor(-1));if(a==='next')go(neighbor(1));if(a==='go')go(byId[v]);if(a==='retry')retry();if(a==='copy')copyPrompt();if(a==='ai-mode')changeAIMode(v);if(a==='download-question')downloadQuestion();if(a==='backup')backup();if(a==='zoom')zoom();if(a==='res-open')toggleResolution(true);if(a==='res-close')toggleResolution(false);if(a==='close-zoom')root.querySelector('#eq-zoom').close();if(a==='close-card')closeQuestion();if(a==='reset'){UI.day='';UI.num='';root.querySelector('#eq-day').value='';root.querySelector('#eq-num').value='';UI.area='all';UI.status='all';UI.pin=null;UI.attempts={};UI.current=null;remember();}});
 root.addEventListener('change',event=>{if(event.target.id==='eq-day'){UI.day=event.target.value;UI.pin=null;render();}if(event.target.id==='eq-sort'){UI.sort=event.target.value;render();}if(event.target.id==='eq-lang')changeFilter('lang',event.target.value);});
+/* no celular os filtros ficam recolhidos; no computador o botão não aparece */
+root.querySelector('#eq-filtrar').addEventListener('click',e=>{const b=e.currentTarget,o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));root.querySelector('#eq-filtros').classList.toggle('aberto',o);drawAlbum();});
 root.querySelector('#eq-num').addEventListener('input',e=>{UI.num=e.target.value.replace(/\D/g,'').replace(/^0+/,'');render();});
 root.querySelector('#eq-num').addEventListener('keydown',e=>{if(e.key==='Enter'&&UI.num){e.preventDefault();const q=list().find(x=>x.n===Number(UI.num));if(q)openQuestion(q.id);else notify('Escolha uma questão de 1 a 180.');}});
 root.querySelector('#eq-sheet').addEventListener('click',e=>{if(e.target===e.currentTarget)closeQuestion();});
