@@ -1,0 +1,98 @@
+/* Padrão gráfico do Álbum de Família aplicado ao conteúdo do Enem Dinâmico. */
+:root{color-scheme:only light;--bg:#f8f4ec;--card:#fffdf8;--tinta:#1d1a16;--mute:#5e574c;--rule:#e6dccb;--acc:#ef5f4f;--ling:#64c3ee;--hum:#ffe14d;--nat:#7dcb6f;--mat:#f2665a}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--tinta);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+body.noscroll{overflow:hidden}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.topo{display:flex;flex-wrap:wrap;align-items:end;gap:12px 20px;padding:18px clamp(16px,3vw,32px) 10px}
+.topo h1{margin:0;font-size:clamp(30px,4.6vw,46px);line-height:1.05;font-weight:900;letter-spacing:-.01em}
+.sub{margin:2px 0 0;font-size:clamp(17px,2vw,22px);color:var(--mute);font-weight:700}
+.topo input{margin-inline-start:auto;height:44px;width:min(240px,60vw);border:2px solid var(--rule);background:var(--card);border-radius:22px;padding:0 16px;font-size:16px}
+@media(max-width:600px){.topo input{margin:0;width:100%}}
+.tabs{display:flex;gap:4px;padding:0 clamp(16px,3vw,32px);margin-top:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;height:44px;padding:0 22px;border:0;border-radius:14px 14px 0 0;background:none;font-weight:900;font-size:17px;color:var(--mute);white-space:nowrap}
+.tabs button:focus-visible{outline-offset:-3px}
+.tabs button[aria-pressed=true]{background:var(--rule);color:var(--tinta)}
+@media(max-width:620px){.tabs{gap:0;padding:0 8px}.tabs button{padding:0 11px;font-size:15px}}
+main{border-top:2px solid var(--rule);min-height:calc(100vh - 160px)}
+.btn{height:44px;min-width:44px;padding:0 16px;border-radius:22px;border:2px solid var(--rule);background:var(--card);font-weight:800}
+.btn:hover{border-color:var(--tinta)}.btn:disabled{opacity:.4;cursor:default}
+
+/* álbum de questões */
+#ed-questoes-v1#ed-questoes-v1{padding:0;border-radius:0;background:none;font-family:inherit;isolation:auto;color:var(--tinta);--ink:#1d1a16;--blue:#1d1a16}
+#ed-questoes-v1 .pad{padding:20px clamp(16px,3vw,32px) 48px}
+#ed-questoes-v1 .fname{display:block;width:min(100%,240px);height:42px;border:2px solid var(--rule);border-radius:22px;background:var(--card);padding:0 16px;font-size:16px;margin-bottom:16px}
+.fil{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end}.fil2{margin-top:16px}
+.sel{display:grid;gap:4px;font-weight:800;font-size:15px}
+#ed-questoes-v1 .sel select{height:44px;border:2px solid var(--rule);border-radius:12px;background:var(--card);padding:0 10px;font-size:16px;font-weight:700}
+#ed-questoes-v1 :is(.seg button,.btn){font-weight:800}
+#ed-questoes-v1 .barra .fecha{margin-inline-start:auto}
+#ed-questoes-v1 .flab{margin:0 0 4px;font-weight:800;font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--rule);background:var(--card);font-weight:800}
+.seg button span{margin-inline-start:6px;opacity:.6}
+.seg button:hover{border-color:var(--tinta)}
+.seg button[aria-pressed=true]{background:var(--tinta);color:var(--bg);border-color:var(--tinta)}
+.linha{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;margin:18px 0 6px;color:var(--mute);font-weight:800}
+#ed-questoes-v1 #eq-progress{height:8px;margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,42vw),1fr));align-items:start;gap:30px 22px}
+@media(max-width:480px){.grid{gap:16px 12px}}
+#ed-questoes-v1 .pol{background:#fff;color:var(--tinta);padding:12px 12px 16px;border:0;border-radius:6px;box-shadow:0 8px 22px #0000002e;text-align:center;transition:transform .15s;cursor:zoom-in}
+#ed-questoes-v1 .pol:hover{transform:translateY(-3px)}
+.a-linguagens{--c:var(--ling)}.a-humanas{--c:var(--hum)}.a-natureza{--c:var(--nat)}.a-matematica{--c:var(--mat)}
+/* quadrado fixo: a folha entra pelo topo e o resto fica escondido */
+.pol .pic{position:relative;display:block;aspect-ratio:1;background:var(--c);border-radius:3px;overflow:hidden}
+.pol .pic i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:56px;color:#1d1a16}
+.pol .pic img{position:absolute;left:7%;top:7%;width:86%;height:auto;background:#fff;display:block;box-shadow:0 2px 8px #0003}
+.pol b{display:block;font-size:20px;line-height:1.15;margin-top:10px;font-weight:900}
+.pol small{display:block;color:var(--mute);font-weight:700;font-size:14px;line-height:1.3;margin-top:2px}
+.pol em{display:inline-block;margin-top:8px;font-style:normal;font-size:13px;font-weight:800;background:#f1ebe0;border-radius:10px;padding:2px 10px}
+.pol em.ok{background:#d6efcf;color:#23521a}.pol em.no{background:#fbd9d3;color:#8c2317}
+.vazio{grid-column:1/-1;color:var(--mute);display:grid;gap:12px;justify-items:start;font-weight:700}
+.rodape{margin-top:40px;color:var(--mute);font-size:14px;display:grid;gap:4px}
+
+/* questão ampliada */
+.afull{position:fixed;inset:0;z-index:60;background:#1d1a16e6;display:flex;flex-direction:column}
+.barra{display:flex;align-items:center;gap:8px;padding:10px clamp(10px,3vw,32px);color:#fff;font-weight:800;width:100%;max-width:924px;margin:0 auto}
+.barra .btn{background:#fff;border-color:#fff;color:var(--tinta)}.barra #eq-bar-prev,.barra #eq-bar-next{font-size:26px;line-height:1;padding:0 14px}
+.barra .fecha{margin-inline-start:auto}
+.folha{flex:1;overflow:auto;overscroll-behavior:contain;padding:4px clamp(8px,3vw,32px) 40px}
+#ed-questoes-v1 #eq-work{max-width:860px;margin:0 auto;background:var(--bg);border-radius:12px;padding:clamp(10px,2.4vw,24px)}
+#ed-questoes-v1 .eq-question{border:0;border-radius:6px;background:#fff;box-shadow:0 8px 22px #0000002e}
+#ed-questoes-v1 .eq-question:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#ed-questoes-v1 .eq-question-head{background:#fff;border:0;padding-bottom:0;align-items:center}
+#ed-questoes-v1 .eq-question-head h2{font-size:clamp(24px,3vw,32px);font-weight:900}
+#ed-questoes-v1 .eq-tag{border:0;font-weight:800;padding:5px 12px}
+#ed-questoes-v1 :is(.eq-btn,.eq-ai-modes button,.eq-ai-links a){border-radius:22px;border:2px solid var(--rule);background:var(--card);color:var(--tinta)}
+#ed-questoes-v1 .eq-btn:hover:not(:disabled){border-color:var(--tinta)}
+#ed-questoes-v1 :is(.eq-btn-yellow,.eq-ai-copy,.eq-ai-download),#ed-questoes-v1 .eq-ai-modes button[aria-pressed=true]{background:var(--tinta);color:var(--bg);border-color:var(--tinta)}
+#ed-questoes-v1 .eq-option{border:2px solid var(--rule);border-radius:22px;font-size:18px;background:var(--card)}
+#ed-questoes-v1 .eq-option:hover:not(:disabled){border-color:var(--tinta)}
+#ed-questoes-v1 .eq-option.is-correct{background:#d6efcf;border-color:#3f7d2c;color:#23521a}#ed-questoes-v1 .eq-option.is-wrong{background:#fbd9d3;border-color:#c8392b;color:#8c2317}
+#ed-questoes-v1 .eq-feedback{border-width:2px;border-radius:14px}
+
+/* módulos: largura cheia, sem o cabeçalho próprio (a aba já dá o título) */
+#ed-assuntos-v1#ed-assuntos-v1,#eo-app#eo-app,#ed-como-estudar-v1#ed-como-estudar-v1,#ed-plano-v1#ed-plano-v1,#eo-plano#eo-plano{background:none;border-radius:0;padding:20px clamp(16px,3vw,32px) 48px;font-family:Nunito,system-ui,sans-serif;max-width:none}
+#ed-assuntos-v1 .eda-wrap{padding:0}
+:is(#ed-assuntos-v1 .eda-wrap,#eo-app .eo-wrap,#ed-como-estudar-v1 .ec-wrap){max-width:none}
+:is(#ed-assuntos-v1 .eda-header,#eo-app .eo-hero,#ed-como-estudar-v1 .ec-header,.eda-stripe,.ec-stripe,.eo-stripe,.edp-stripe){display:none!important}
+
+#ed-questoes-v1 .eq-layout{display:block}#ed-questoes-v1 .eq-side{width:auto;margin-top:24px}
+#ed-questoes-v1 .eq-map{position:static;border-radius:14px}#ed-questoes-v1 .eq-map-grid{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+/* títulos no peso do álbum, sem o marca-texto inclinado */
+:is(#ed-questoes-v1,#ed-assuntos-v1,#eo-app,#ed-como-estudar-v1,#ed-plano-v1,#eo-plano) :is(h1,h2,h3,summary strong){font-weight:900!important}
+#eda-percent,.eda-area-summary *{font-weight:900!important}
+:is(#ed-questoes-v1,#ed-assuntos-v1,#ed-plano-v1,#ed-como-estudar-v1) :is(h1,h2)>span{background:none!important;border:0!important;padding:0!important;transform:none!important;box-shadow:none!important;color:inherit}
+#ed-assuntos-v1 .eda-area-summary{font-size:clamp(20px,2.4vw,28px)}
+/* selecionado e principal sempre em tinta escura */
+#ed-assuntos-v1 .eda-btn-yellow,#ed-como-estudar-v1 .ec-btn-yellow,#ed-como-estudar-v1 .ec-area[aria-pressed=true],#eo-app .eo-primary,#eo-plano .eo-primary,#ed-plano-v1 .edp-btn-yellow{background:#1d1a16!important;color:#f8f4ec!important;border-color:#1d1a16!important}
+:is(#ed-assuntos-v1 .eda-btn,#ed-como-estudar-v1 .ec-btn){border-radius:22px;min-height:44px}
+#ed-questoes-v1 .eq-tag{justify-self:start}
+.tabs{position:relative}
+#ed-como-estudar-v1 .edn-blocos-selos{display:flex;flex-wrap:wrap;gap:6px}#ed-como-estudar-v1 .edn-blocos-selos span{border:2px solid var(--rule);border-radius:16px;padding:2px 10px;font-weight:800;font-size:15px}
+#ed-plano-v1 .edp-btn-yellow,#ed-assuntos-v1 [aria-pressed=true]{color:#f8f4ec}
+#ed-questoes-v1 .eq-shared>p{padding:10px 14px}
+#ed-assuntos-v1 .eam-primary{background:#1d1a16!important;color:#f8f4ec!important}
